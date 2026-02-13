@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" //ถ้าใช้ mongo db ให้เปลี่ยน ตรงmysql ให้เป็น mongo db
+  url      = env("DATABASE_URL") //ถ้าขั้นตัวแดง มันแค่ warning เฉยๆ ไม่เป็นไร
+}
+
+// Model Room สำหรับระบบจองห้อง
+model Room {
+  id        Int      @id @default(autoincrement())
+  name      String
+  building  String?
+  capacity  Int
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  picture String?
+  bookings Booking[]   // 1 room -> many Bookings
+}
+
+model User{
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  tel       String
+  role      String   // e.g., "admin", "user"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  picture String?  
+  bookings Booking[] // 1 user -> many Bookings
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+
+  // Foreign Keys
+  roomId    Int
+  userId    Int
+
+  // Booking info
+  startAt   DateTime
+  endAt     DateTime
+  purpose   String
+  status    String   @default("pending") // pending  คือ พึ่งสร้าง กำลังรอสร้างอยู่
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  room      Room     @relation(fields: [roomId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@index([roomId])
+  @@index([userId])
+}
